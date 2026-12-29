@@ -16,7 +16,7 @@ def read(name):
     return (ROOT / name).read_text(encoding="utf-8-sig")
 
 ISS = read("setup.iss")
-FLOW = read(".github/workflows/build-installer.yml")
+FLOW = read("ci/windows-validation.yml")
 BUILD = read("build_installer.ps1")
 
 class ReleaseChecks(unittest.TestCase):

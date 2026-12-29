@@ -1,8 +1,10 @@
 # Ærakon X52 Driver v1.1.8 · Windows x64
 
+[**Descargar instalador / Download installer**](https://github.com/d2ndsky/x52-custom-driver/releases/download/v1.1.8/AerakonX52Driver_Setup_v1.1.8.exe) · [SHA-256](https://github.com/d2ndsky/x52-custom-driver/releases/download/v1.1.8/AerakonX52Driver_Setup_v1.1.8.exe.sha256)
+
 ## Español
 
-**Descarga.** En **Assets**, elige `AerakonX52Driver_Setup_v1.1.8.exe` y `AerakonX52Driver_Setup_v1.1.8.exe.sha256`. Los ZIP y TAR.GZ automáticos contienen el código fuente. Gracias a quienes avisaron en la [incidencia #2](https://github.com/d2ndsky/x52-custom-driver/issues/2).
+**Descarga gratuita.** En **Assets**, elige `AerakonX52Driver_Setup_v1.1.8.exe` y `AerakonX52Driver_Setup_v1.1.8.exe.sha256`. Los ZIP y TAR.GZ automáticos contienen el código fuente. Consulta la [incidencia #2](https://github.com/d2ndsky/x52-custom-driver/issues/2).
 
 ### Cambios desde 1.1.7
 
@@ -19,11 +21,13 @@
 3. En PowerShell ejecuta el comando inferior y compara el hash con el del archivo `.sha256`. Si difieren, detente. Este instalador se genera sin firma Authenticode.
 4. Instala, conecta el X52 y abre Ærakon. Prueba los tres modos y los ejes en `joy.cpl`. Usa un solo programa a la vez con el dispositivo #1.
 
+**Pruebas.** Se ha comprobado la compilación, la instalación y el arranque en Windows Server 2025. Los controles se han probado con entradas simuladas. Queda pendiente la validación con un X52 físico y el controlador vJoy instalado.
+
 **Limitaciones conocidas.** El X52 Pro usa otro formato HID y requiere validación propia. En el Standard, la lectura del mini joystick del ratón está desactivada para evitar interferencias con Hat 2.
 
 ## English
 
-**Download.** Under **Assets**, select `AerakonX52Driver_Setup_v1.1.8.exe` and `AerakonX52Driver_Setup_v1.1.8.exe.sha256`. The automatic ZIP and TAR.GZ archives contain source code. Thanks to everyone who reported the missing installer in [issue #2](https://github.com/d2ndsky/x52-custom-driver/issues/2).
+**Free download.** Under **Assets**, select `AerakonX52Driver_Setup_v1.1.8.exe` and `AerakonX52Driver_Setup_v1.1.8.exe.sha256`. The automatic ZIP and TAR.GZ archives contain source code. See [issue #2](https://github.com/d2ndsky/x52-custom-driver/issues/2).
 
 ### Changes since 1.1.7
 
@@ -39,6 +43,8 @@
 2. Exit Ærakon from the tray. Before upgrading, back up `profiles.json` from the installation directory and `%LOCALAPPDATA%\AerakonX52Driver\settings.json`.
 3. Run the PowerShell command below and compare the hash with the `.sha256` file. Stop if they differ. This installer is built without an Authenticode signature.
 4. Install, connect the X52 and start Ærakon. Test all three modes and axes in `joy.cpl`. Use only one program at a time with Device #1.
+
+**Testing.** The build, installer and application startup were tested on Windows Server 2025. Input tests used simulated data. Testing with a physical X52 and the installed vJoy driver is still pending.
 
 **Known limitations.** The X52 Pro uses a different HID layout and requires separate validation. On the Standard, mouse nub movement is disabled to avoid interference with Hat 2.
 
