@@ -24,6 +24,54 @@ function Compare-Payload([string]$From, [string]$To) {
     }
 }
 
+function Test-InstalledPrograms([string]$Folder) {
+    # GitHub's clean Windows image has neither the vJoy driver nor a USB X52.
+    $stdout = Join-Path $env:RUNNER_TEMP 'x52-diagnostics.txt'
+    $diagnostics = Start-Process -FilePath "$Folder\Diagnostics\X52.CustomDriver.Console.exe" -WorkingDirectory "$Folder\Diagnostics" -RedirectStandardOutput $stdout -PassThru
+    try {
+        if (!$diagnostics.WaitForExit(20000)) { throw 'Diagnostics did not finish without a joystick' }
+        $log = Get-Content -LiteralPath $stdout -Raw
+        if ($diagnostics.ExitCode -ne 0 -or $log -notmatch 'vJoy not available' -or
+            $log -notmatch 'X52 not found' -or $log -match 'DLL not found') {
+            throw "Unexpected Diagnostics result ($($diagnostics.ExitCode)): $log"
+        }
+        Write-Host 'PASS: installed Diagnostics reports missing vJoy and X52'
+    } finally {
+        if (!$diagnostics.HasExited) { $diagnostics.Kill(); $diagnostics.WaitForExit() }
+        $diagnostics.Dispose()
+    }
+
+    $startup = Join-Path $Folder 'startup_log.txt'
+    $app = Start-Process -FilePath "$Folder\X52.CustomDriver.App.exe" -WorkingDirectory $Folder -PassThru
+    try {
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $warned = $false
+        do {
+            Start-Sleep -Milliseconds 250
+            $app.Refresh()
+            if ($app.HasExited) { throw "Desktop app exited early ($($app.ExitCode))" }
+            if (!$warned -and $app.MainWindowTitle -eq 'vJoy Init Failed') {
+                $warned = $app.CloseMainWindow()
+                continue
+            }
+            if (Test-Path $startup) {
+                $log = Get-Content $startup -Raw
+                if ($log -match 'FATAL ERROR') { throw $log }
+                if ($warned -and $log -match 'Startup Completed Successfully' -and
+                    $app.MainWindowTitle -eq 'Ærakon x52 driver' -and $app.Responding) {
+                    Write-Host 'PASS: installed WPF app warns about missing vJoy and opens its main window'
+                    return
+                }
+            }
+        } while ($timer.Elapsed.TotalSeconds -lt 30)
+        throw "App startup timeout. Window: $($app.MainWindowTitle), vJoy warning dismissed: $warned"
+    } finally {
+        # The app can minimise to the notification area on close. Stop only our test process.
+        if (!$app.HasExited) { $app.Kill(); $app.WaitForExit() }
+        $app.Dispose()
+    }
+}
+
 New-Item $reg -Force | Out-Null
 Set-ItemProperty $reg -Name 'OtherValue' -Value 'untouched'
 foreach ($existing in @($false, $true)) {
@@ -47,6 +95,7 @@ foreach ($existing in @($false, $true)) {
         }
         # The real app should never have been launched by /VERYSILENT.
         if (Test-Path "$dir\startup_log.txt") { throw 'Unexpected unattended launch' }
+        if ($existing) { Test-InstalledPrograms $dir }
         Set-Content "$dir\profiles.json" '[]' -NoNewline
         Invoke-Setup $exe $options
         if ((Get-Content "$dir\profiles.json" -Raw) -ne '[]') { throw 'Reinstall changed user profile' }
