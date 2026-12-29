@@ -1,0 +1,100 @@
+name: Publish tested X52 v1.1.8
+on:
+  push:
+    branches: [ci/publish-1.1.8]
+permissions:
+  contents: write
+concurrency: publish-x52-v1.1.8
+jobs:
+  publish:
+    if: github.repository == 'd2ndsky/x52-custom-driver' && github.ref == 'refs/heads/ci/publish-1.1.8'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      SOURCE_REVISION: 492f415e4db07d83dbd155fec4380af35d129852
+      INSTALLER: AerakonX52Driver_Setup_v1.1.8.exe
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 492f415e4db07d83dbd155fec4380af35d129852
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: global.json
+          skip-lts-prepass: true
+      - name: Confirm release source and run preflight
+        run: |
+          if ((git rev-parse HEAD) -ne $env:SOURCE_REVISION) { throw 'Unexpected source revision' }
+          python tests/check_release.py
+      - name: Build, run C# checks and compare two independent installers
+        run: |
+          # Use the packaged revision for the second checkout and build metadata.
+          $env:GITHUB_SHA = $env:SOURCE_REVISION
+          ./build_installer.ps1
+          ./tests/Compare-Builds.ps1
+          $report = Get-Content InstallerOutput/evidence/comparison.txt -Raw | ConvertFrom-StringData
+          if (!$report.first -or $report.first -ne $report.second -or $report.payload -ne 'identical') {
+            throw 'Reproduction failed'
+          }
+      - name: Test installed programs, profiles, registry and uninstallation
+        run: ./tests/Test-Installer.ps1
+      - name: Stage assets, verify digests and publish v1.1.8
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' }
+          $api = 'https://api.github.com/repos/d2ndsky/x52-custom-driver'
+          $tag = 'v1.1.8'
+          $existing = Invoke-RestMethod "$api/releases" -Headers $headers
+          $tags = Invoke-RestMethod "$api/git/matching-refs/tags/$tag" -Headers $headers
+          if (($existing | Where-Object tag_name -eq $tag) -or ($tags | Where-Object ref -eq "refs/tags/$tag")) {
+            throw 'Release or tag already exists'
+          }
+          $name = $env:INSTALLER
+          $file = "InstallerOutput/$name"
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content "$file.sha256" -Raw).Trim() -cne "$hash  $name") { throw 'Invalid checksum' }
+          $notes = (Get-Content docs/RELEASE-v1.1.8.md -Raw -Encoding utf8).Trim()
+          $notes = ($notes -replace '^#[^\n]+\n+', '') + ("{0}{0}SHA-256 · {1}" -f [Environment]::NewLine, $hash)
+          $metadata = @{
+            tag_name = $tag
+            target_commitish = $env:SOURCE_REVISION
+            draft = $true
+            prerelease = $false
+            name = 'Ærakon X52 Driver v1.1.8 · Windows x64'
+            body = $notes
+          } | ConvertTo-Json
+          $draft = Invoke-RestMethod "$api/releases" -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $metadata
+          if (!$draft.draft -or $draft.target_commitish -ne $env:SOURCE_REVISION -or $draft.tag_name -ne $tag) { throw 'Unexpected draft' }
+          $id = $draft.id
+          Write-Host "Draft ID $id"
+          foreach ($asset in @($name, "$name.sha256")) {
+            $path = "InstallerOutput/$asset"
+            $digest = 'sha256:' + (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            $url = "https://uploads.github.com/repos/d2ndsky/x52-custom-driver/releases/$id/assets?name=$asset"
+            $item = Invoke-RestMethod $url -Method Post -Headers $headers -ContentType 'application/octet-stream' -InFile $path
+            if ($item.state -ne 'uploaded' -or $item.name -cne $asset -or $item.size -ne (Get-Item $path).Length -or $item.digest -ne $digest) {
+              throw "Verification failed for $asset"
+            }
+            Write-Host "Validated $asset $digest"
+          }
+          $publish = @{draft=$false; make_latest='true'; target_commitish=$env:SOURCE_REVISION} | ConvertTo-Json
+          $result = Invoke-RestMethod "$api/releases/$id" -Method Patch -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $publish
+          if ($result.draft -or $result.prerelease -or $result.assets.Count -ne 2) { throw 'Unexpected published state' }
+          Write-Host $result.html_url
+      - name: Download both public assets without credentials and verify them
+        run: |
+          $base = 'https://github.com/d2ndsky/x52-custom-driver/releases/download/v1.1.8'
+          foreach ($name in @($env:INSTALLER, "$env:INSTALLER.sha256")) {
+            $dst = Join-Path $env:RUNNER_TEMP $name
+            Invoke-WebRequest "$base/$name" -OutFile $dst -MaximumRetryCount 4 -RetryIntervalSec 5
+            if ((Get-FileHash $dst).Hash -ne (Get-FileHash "InstallerOutput/$name").Hash) {
+              throw "Public download mismatch: $name"
+            }
+            Write-Host "PASS: public download of $name matches the local build"
+          }
