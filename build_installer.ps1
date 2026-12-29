@@ -86,7 +86,7 @@ try {
     foreach ($kind in 'App','Console') {
         $project = "X52.CustomDriver.$kind"
         $dir = "$stage\publish\$kind"
-        Invoke-DotNet publish "$project/$project.csproj" --no-restore -c Release @common -o $dir -p:PublishSingleFile=false
+        Invoke-DotNet publish "$project/$project.csproj" --no-restore -c Release @common -o $dir '-p:PublishSingleFile=false'
         foreach ($file in @("$project.dll","$project.deps.json","$project.runtimeconfig.json",
                 'X52.CustomDriver.Core.dll','HidLibrary.dll','CoreDX.vJoy.Wrapper.dll',
                 'x64\vJoyInterface.dll','x64\vJoyInterfaceWrap.dll')) {

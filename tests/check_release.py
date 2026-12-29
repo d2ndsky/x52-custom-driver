@@ -108,6 +108,9 @@ class ReleaseChecks(unittest.TestCase):
                       "x64\\vJoyInterface.dll", "x64\\vJoyInterfaceWrap.dll", "Assert-X64",
                       "CoreDX.vJoy.Wrapper.dll", "HidLibrary.dll", "ISCC.exe", "Get-FileHash"):
             self.assertIn(token, BUILD)
+        # PowerShell splits unquoted -p: arguments when calling a script function.
+        self.assertIn("'-p:PublishSingleFile=false'", BUILD)
+        self.assertNotRegex(BUILD, r"(?m)^ +Invoke-DotNet .* -p:")
         self.assertRegex(BUILD, r"\$expected = '[0-9a-f]{64}'")
         self.assertLess(BUILD.index("Get-FileHash $setup"), BUILD.index("Start-Process"))
         self.assertLess(BUILD.index("DriverChecks.dll"), BUILD.index("& $iscc"))
