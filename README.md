@@ -1,47 +1,46 @@
-# Ærakon x52 driver (v1.1.7) 💎
+# Ærakon X52 Driver · v1.1.8
 
-![Æ52 Icon](app_icon.png)
+![Æ52 icon](app_icon.png)
 
-A modern, high-performance, and open-source driver for the **Logitech/Saitek X52 (Pro & Standard)**. Designed to replace the obsolete SST software with a focus on stability, precision, and hardware rescue.
+**English** · This Windows x64 app reads Logitech/Saitek X52 HID input and sends it to a virtual joystick through vJoy. It includes a WPF monitor, profiles, keyboard mappings and a separate diagnostics console. The Standard and Pro models have different input layouts.
 
-## 🚀 Key Features
+**Español** · Esta aplicación para Windows x64 lee las entradas HID del Logitech/Saitek X52 y las envía a un joystick virtual mediante vJoy. Incluye monitor WPF, perfiles, asignación de teclas y consola de diagnóstico. Los modelos Standard y Pro usan distribuciones de datos diferentes.
 
-- **🛡️ Hardware Rescue (Silver Bullet Logic)**:
-  - **Ghostbuster Filter**: Eliminates random inputs from the Mouse Nub (common hardware failure).
-  - **Amputation Y**: Disables faulty nub axes to restore 100% functionality to **Hat 2**.
-- **📈 Advanced Sensitivity Control**:
-  - Independent **X and Y axis** multipliers (0.1x to 3.0x).
-  - Real-time adjustment with visual feedback.
-- **🎨 Premium Neon UI**:
-  - Live hardware monitor for all 32 buttons and 7 axes.
-  - Dynamic Mode Indicator synced with the physical X52 dial.
-- **🔄 Smart Profiling**:
-  - Auto-load profiles based on the running game executable (e.g., `DCS.exe`).
-  - Native 64-bit .NET 9 performance.
-- **📦 Ultra-lightweight**:
-  - ~6MB installer compared to the hundreds of MBs of the original software.
-  - Easy installation and uninstallation with custom "Æ52" branding.
+## Download and setup
 
-## 🛠️ Requirements
+1. Check [Releases](https://github.com/d2ndsky/x52-custom-driver/releases) for **v1.1.8**. Under **Assets** look for `AerakonX52Driver_Setup_v1.1.8.exe` and its `.sha256` file. If the EXE is absent, the installer is not available yet. **Code → Download ZIP** and the automatic source archives contain source files only.
+2. Install [Microsoft .NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and a [vJoy driver](https://github.com/jshafer817/vJoy/releases) compatible with your Windows version. Both are separate prerequisites. Enable Device **#1** in Configure vJoy. Close other feeders.
+3. Exit the old app from the tray, back up your profiles, check the hash below and run the installer. Connect the X52 before launching Ærakon from Start. Check X52 and vJoy, then test in `joy.cpl`. Run Diagnostics separately, after exiting the app.
+4. The new mapping filters mode bits and changes the throttle direction. Adjust X and Y independently per profile from **0.1× to 3.0×**. At 1× the original response is preserved. The monitor shows physical input and Diagnostics always uses the base scale. See the [release notes](docs/RELEASE-v1.1.8.md).
 
-1. **vJoy**: This driver sends data to a virtual joystick.
-   - Download and install vJoy from [vJoy Official Site](http://vjoystick.sourceforge.net/).
-   - Ensure **Device #1** is enabled in "Configure vJoy".
-2. **.NET 9 Runtime**: Usually included with Windows 11 or installed automatically by the app.
+## Descarga e instalación
 
-## 💻 Installation
+1. Abre [Releases](https://github.com/d2ndsky/x52-custom-driver/releases) y busca **v1.1.8**. En **Assets** deben aparecer `AerakonX52Driver_Setup_v1.1.8.exe` y su archivo `.sha256`. Si falta el EXE, el instalador aún no está disponible. **Code → Download ZIP** y los archivos automáticos de código fuente solo incluyen los fuentes.
+2. Instala [Microsoft .NET 10 Desktop Runtime para Windows x64](https://dotnet.microsoft.com/es-es/download/dotnet/10.0) y una versión de [vJoy](https://github.com/jshafer817/vJoy/releases) compatible con tu Windows. Ambos se instalan por separado. Activa el dispositivo **#1** en Configure vJoy y cierra otros programas que lo utilicen.
+3. Sal de la aplicación anterior desde la bandeja, guarda una copia de los perfiles, comprueba el hash y ejecuta el instalador. Conecta el X52 antes de abrir Ærakon desde Inicio. Revisa los indicadores de X52 y vJoy y prueba los mandos en `joy.cpl`. Cierra la aplicación antes de usar Diagnostics.
+4. Esta versión filtra los bits de modo y cambia el sentido del acelerador. Ajusta X e Y por separado en cada perfil, de **0,1× a 3,0×**. A 1× se conserva la respuesta original. El monitor muestra la entrada física y Diagnostics usa la escala base. Consulta las [notas de versión](docs/RELEASE-v1.1.8.md).
 
-1. Download the latest `AerakonX52Driver_Setup_v1.1.7.exe` from the releases.
-2. Run the installer.
-3. Open the app and ensure the "vJoy Status" indicator is green.
+### SHA-256 · PowerShell
 
-## 🕹️ Why use this instead of the original?
+Run in the download folder with both files. Stop on mismatch. / Ejecuta en la carpeta de descarga con ambos archivos. Si falla, detén la instalación.
 
-The original Logitech software is over 20 years old and often conflicts with modern Windows security features (like Memory Integrity). This driver communicates directly with the HID raw data, ensuring zero lag, zero crashes, and solving the "drifting mouse" problem that plagues old X52 units.
+```powershell
+$f = 'AerakonX52Driver_Setup_v1.1.8.exe'
+$expected = ((Get-Content "$f.sha256" -Raw -ErrorAction Stop).Trim() -split '\s+')[0]
+if ($expected -notmatch '^[a-fA-F0-9]{64}$' -or
+    (Get-FileHash $f -Algorithm SHA256 -ErrorAction Stop).Hash -ne $expected) {
+    throw 'SHA-256 mismatch / El SHA-256 no coincide'
+}
+'SHA-256 OK'
+```
 
-## 🤝 Contributing
+## Build · Compilación
 
-This is a **Platinum Release** of the Ærakon driver. Contributions are welcome for adding MFD control or more advanced macro features.
+Windows x64 · PowerShell 7.2+ · Python 3.10+ · .NET SDK 10.0.405. From a clean checkout / Desde una copia limpia del repositorio
 
----
-*Created with ❤️ by d2ndsky / Ærakon*
+```powershell
+python tests/check_release.py
+pwsh -NoProfile -File ./build_installer.ps1
+```
+
+[Build and release checklist / Guía de compilación y pruebas](docs/VALIDACION.md) · [Issues](https://github.com/d2ndsky/x52-custom-driver/issues) · [MIT](LICENSE) · d2ndsky / Ærakon

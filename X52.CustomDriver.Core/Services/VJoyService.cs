@@ -47,18 +47,8 @@ namespace X52.CustomDriver.Core.Services
             DeviceId = deviceId;
             try
             {
-                // Path to NuGet package DLL - make this relative or config driven in production
-                // For now, hardcoded to standard location or local copy if we move it.
-                // Better approach: Look for it in AppDomain base directory first.
-                string dllName = "CoreDX.vJoy.Wrapper.dll";
-                string dllPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, dllName);
-                
-                // Fallback to absolute path used in PoC if local not found (temp hack for dev environment)
-                if (!System.IO.File.Exists(dllPath))
-                {
-                    dllPath = @"c:\Users\redro\.nuget\packages\coredx.vjoy.wrapper\1.2.3\lib\net5.0\CoreDX.vJoy.Wrapper.dll";
-                }
-
+                // Each installed executable must load its own packaged wrapper.
+                string dllPath = System.IO.Path.Combine(AppContext.BaseDirectory, "CoreDX.vJoy.Wrapper.dll");
                 if (!System.IO.File.Exists(dllPath))
                 {
                     Console.WriteLine($"[VJoyService] DLL not found at {dllPath}");

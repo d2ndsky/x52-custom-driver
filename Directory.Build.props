@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.1.8</Version>
+    <Deterministic>true</Deterministic>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <SelfContained>false</SelfContained>
+    <RepositoryUrl>https://github.com/d2ndsky/x52-custom-driver</RepositoryUrl>
+  </PropertyGroup>
+</Project>

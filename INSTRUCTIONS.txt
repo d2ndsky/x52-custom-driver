@@ -1,42 +1,23 @@
-==============================================================================
-                      ÆRAKON X52 DRIVER - INSTRUCCIONES
-==============================================================================
+﻿Ærakon X52 Driver 1.1.8  |  Windows x64
 
-¡Bienvenido al driver definitivo para tu Logitech/Saitek X52!
+ESPAÑOL
+Instala por separado Microsoft .NET 10 Desktop Runtime x64 y una versión
+de vJoy compatible con tu Windows. Activa el dispositivo #1 en Configure
+vJoy. Cierra la versión anterior desde la bandeja y guarda profiles.json
+antes de actualizar. Conecta el X52, abre Ærakon desde Inicio y comprueba
+los ejes y botones en joy.cpl. Para usar Diagnostics, sal antes de Ærakon.
+Comprueba el sentido del acelerador. Ajusta X e Y por perfil entre 0,1× y
+3,0×. A 1× se conserva la respuesta original. Diagnostics usa la escala base.
 
-------------------------------------------------------------------------------
-REQUISITO IMPRESCINDIBLE: vJoy
-------------------------------------------------------------------------------
-Este driver funciona como un "puente" entre tu X52 y un joystick virtual.
-Para que funcione, NECESITAS tener instalado vJoy.
+ENGLISH
+Install Microsoft .NET 10 Desktop Runtime x64 and a compatible vJoy
+driver separately. Enable Device #1 in Configure vJoy. Exit the previous
+version from the tray and back up profiles.json before upgrading.
+Connect the X52, start Ærakon from the Start menu and check axes and
+buttons in joy.cpl. Exit Ærakon before running Diagnostics.
+Check throttle direction. Set X and Y per profile from 0.1× to 3.0×.
+1× keeps the original response. Diagnostics uses the base scale.
 
-Si no lo tienes instalado, el driver NO funcionará.
-
-👉 DESCARGA vJoy AQUÍ:
-   https://github.com/jshafer817/vJoy/releases
-
-(Se recomienda la versión 2.1.9.1 o superior)
-
-------------------------------------------------------------------------------
-CÓMO FUNCIONA
-------------------------------------------------------------------------------
-1. Instala vJoy y reinicia si es necesario.
-2. Instala este driver (Ærakon X52).
-3. Ejecuta "Ærakon x52 driver" desde el escritorio.
-4. Verás los indicadores en verde:
-   - [X52]: Conectado
-   - [vJoy]: Conectado
-
-El driver se encargará de traducir tus movimientos y corregir los fallos
-del hardware original (como el Mouse Nub o el Hat 2).
-
-------------------------------------------------------------------------------
-CARACTERÍSTICAS
-------------------------------------------------------------------------------
-- Ghostbuster: Elimina pulsaciones fantasma del ratón.
-- Sensitivity: Ajusta la curva de respuesta de tus ejes.
-- Hybrid Mode: Mezcla teclado y joystick en tus perfiles.
-
-¡Disfruta del vuelo!
-______________________________________________________________________________
-Ærakon Systems
+https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+https://github.com/jshafer817/vJoy/releases
+https://github.com/d2ndsky/x52-custom-driver/issues

@@ -22,9 +22,11 @@ namespace X52.CustomDriver.Core.Services
         public IReadOnlyList<X52Profile> Profiles => _profiles;
         public X52Profile ActiveProfile => _activeProfile;
 
-        public ProfileService()
+        public ProfileService() : this(Path.Combine(AppContext.BaseDirectory, "profiles.json")) { }
+
+        public ProfileService(string profilesPath)
         {
-            _profilesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "profiles.json");
+            _profilesPath = profilesPath;
             LoadProfiles();
             
             if (!_profiles.Any())
@@ -32,6 +34,8 @@ namespace X52.CustomDriver.Core.Services
                 CreateDefaultProfiles();
             }
             
+            if (!_profiles.Any(p => p.Name == "Default"))
+                _profiles.Insert(0, new X52Profile { Name = "Default" });
             _activeProfile = _profiles.First(p => p.Name == "Default");
         }
 
@@ -48,14 +52,19 @@ namespace X52.CustomDriver.Core.Services
             catch { _profiles = new List<X52Profile>(); }
         }
 
-        public void SaveProfiles()
+        public bool SaveProfiles()
         {
             try
             {
                 string json = JsonSerializer.Serialize(_profiles, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(_profilesPath, json);
+                return true;
             }
-            catch (Exception ex) { Console.WriteLine($"[ERROR] Failed to save profiles: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Failed to save profiles: {ex.Message}");
+                return false;
+            }
         }
 
         private void CreateDefaultProfiles()
@@ -85,7 +94,7 @@ namespace X52.CustomDriver.Core.Services
 
         public void RemoveProfile(X52Profile profile)
         {
-            if (_profiles.Count <= 1) return; // Don't delete the last profile
+            if (profile.Name == "Default" || _profiles.Count <= 1) return;
             _profiles.Remove(profile);
             SaveProfiles();
         }

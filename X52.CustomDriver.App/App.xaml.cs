@@ -35,10 +35,11 @@ namespace X52.CustomDriver.App
                 // Initialize vJoy and check for success
                 if (!_vJoyService.Initialize(1))
                 {
-                    System.Windows.MessageBox.Show("Could not initialize vJoy Device #1.\n\nPossible reasons:\n- vJoy is not installed.\n- vJoy Device #1 is not enabled in Configure vJoy.\n- Another application is using it exclusively.\n\nPlease install/configure vJoy from http://vjoystick.sourceforge.net", "vJoy Init Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    System.Windows.MessageBox.Show("Could not initialize vJoy Device #1.\n\nPossible reasons:\n- vJoy is not installed.\n- vJoy Device #1 is not enabled in Configure vJoy.\n- Another application is using it exclusively.\n\nPlease install/configure vJoy from https://github.com/jshafer817/vJoy/releases", "vJoy Init Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
 
                 _hidService.Initialize();
+                var viewModel = new X52ViewModel(_hidService, _vJoyService, _profileService, settingsService);
                 _profileService.StartWatcher();
                 
                 System.IO.File.AppendAllText(logPath, "Hardware Connected. Starting Listener...\n");
@@ -67,7 +68,6 @@ namespace X52.CustomDriver.App
                 _notifyIcon.ContextMenuStrip = contextMenu;
 
                 System.IO.File.AppendAllText(logPath, "Starting UI...\n");
-                var viewModel = new X52ViewModel(_hidService, _vJoyService, _profileService!, settingsService);
                 var mainWindow = new MainWindow(viewModel);
                 System.IO.File.AppendAllText(logPath, "Showing MainWindow...\n");
 
@@ -97,6 +97,7 @@ namespace X52.CustomDriver.App
 
         protected override void OnExit(ExitEventArgs e)
         {
+            _profileService?.StopWatcher();
             _hidService?.StopListening();
             _vJoyService?.Shutdown();
             _notifyIcon?.Dispose();

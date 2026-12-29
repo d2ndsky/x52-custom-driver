@@ -1,0 +1,10 @@
+*.iss text eol=lf
+*.ps1 text eol=lf
+INSTRUCTIONS.txt text eol=lf
+LICENSE text eol=lf
+THIRD-PARTY-NOTICES.txt text eol=lf
+*.cs text eol=lf
+*.csproj text eol=lf
+*.xaml text eol=lf
+*.ico binary
+*.png binary

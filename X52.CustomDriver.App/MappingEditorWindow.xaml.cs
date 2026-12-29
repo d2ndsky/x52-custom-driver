@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -50,14 +51,18 @@ namespace X52.CustomDriver.App
                 MappingsGrid.ItemsSource = profile.Mappings;
                 
                 ProcessNameBox.Text = profile.ProcessName;
-                SensitivityXBox.Text = profile.AxisSettings.SensitivityX.ToString("0.0");
-                SensitivityYBox.Text = profile.AxisSettings.SensitivityY.ToString("0.0");
+                SensitivityXBox.Text = profile.AxisSettings.SensitivityX.ToString();
+                SensitivityYBox.Text = profile.AxisSettings.SensitivityY.ToString();
             }
         }
 
         private void NewProfile_Click(object sender, RoutedEventArgs e)
         {
-            var newProfile = new X52Profile { Name = "New Profile " + DateTime.Now.ToString("HHmm") };
+            string prefix = "New Profile " + DateTime.Now.ToString("HHmm");
+            string name = prefix;
+            for (int i = 2; _viewModel.ProfileService.Profiles.Any(p => p.Name == name); i++)
+                name = $"{prefix} ({i})";
+            var newProfile = new X52Profile { Name = name };
             _viewModel.ProfileService.AddProfile(newProfile);
             ProfilesList.Items.Refresh();
             ProfilesList.SelectedItem = newProfile;
@@ -99,9 +104,8 @@ namespace X52.CustomDriver.App
 
         private void DeleteProfile_Click(object sender, RoutedEventArgs e)
         {
-            if (_viewModel.CurrentProfile == null) return;
-            // TODO: Implement deletion confirmation
-            _viewModel.ProfileService.RemoveProfile(_viewModel.CurrentProfile);
+            if (ProfilesList.SelectedItem is not X52Profile profile || profile.Name == "Default") return;
+            _viewModel.ProfileService.RemoveProfile(profile);
             ProfilesList.Items.Refresh();
             if (_viewModel.ProfileService.Profiles.Count > 0)
                 ProfilesList.SelectedIndex = 0;
@@ -111,19 +115,18 @@ namespace X52.CustomDriver.App
 
         private void SaveProfile_Click(object sender, RoutedEventArgs e)
         {
-            if (_viewModel.CurrentProfile != null)
+            if (ProfilesList.SelectedItem is not X52Profile profile) return;
+            if (!_viewModel.TryApplySensitivity(profile, SensitivityXBox.Text, SensitivityYBox.Text))
             {
-                _viewModel.CurrentProfile.ProcessName = ProcessNameBox.Text;
-                if (double.TryParse(SensitivityXBox.Text, out double sensX))
-                {
-                    _viewModel.CurrentProfile.AxisSettings.SensitivityX = sensX;
-                }
-                if (double.TryParse(SensitivityYBox.Text, out double sensY))
-                {
-                    _viewModel.CurrentProfile.AxisSettings.SensitivityY = sensY;
-                }
+                System.Windows.MessageBox.Show("Enter X and Y values from 0.1 to 3.0 (for example 0.75 or 0,75).", "Axis sensitivity");
+                return;
             }
-            _viewModel.ProfileService.SaveProfiles();
+            profile.ProcessName = ProcessNameBox.Text;
+            if (!_viewModel.ProfileService.SaveProfiles())
+            {
+                System.Windows.MessageBox.Show("Could not save profiles.json. Check write permissions.", "Save failed");
+                return;
+            }
             System.Windows.MessageBox.Show("Profiles saved to disk.", "Success", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
         }
 

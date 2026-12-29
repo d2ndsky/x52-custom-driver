@@ -35,7 +35,7 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0">
-                <TextBlock Text="Ærakon x52 driver v1.1.7 (SENSITIVITY)" FontSize="20" FontWeight="Bold" Foreground="#00D2FF" Margin="0,0,0,20"/>
+                <TextBlock Text="{Binding DriverTitle}" FontSize="20" FontWeight="Bold" Foreground="#00D2FF" Margin="0,0,0,20"/>
 
                 <TextBlock Text="PRIMARY AXES" FontWeight="Bold" Margin="0,10,0,10" Foreground="#555"/>
 
@@ -262,13 +262,13 @@
                     <StackPanel>
                         <DockPanel Margin="0,0,0,15">
                             <TextBlock Text="X AXIS" VerticalAlignment="Center" FontSize="11" Foreground="#888" Width="45"/>
-                            <TextBlock Text="{Binding SensitivityX, StringFormat=N1}" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="11" Foreground="#00D2FF" Margin="10,0,0,0"/>
-                            <Slider Minimum="0.1" Maximum="3.0" Value="{Binding SensitivityX}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SensitivityX, StringFormat=N2}" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="11" Foreground="#00D2FF" Margin="10,0,0,0"/>
+                            <Slider Minimum="0.1" Maximum="3.0" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding SensitivityX, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <DockPanel>
                             <TextBlock Text="Y AXIS" VerticalAlignment="Center" FontSize="11" Foreground="#888" Width="45"/>
-                            <TextBlock Text="{Binding SensitivityY, StringFormat=N1}" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="11" Foreground="#00D2FF" Margin="10,0,0,0"/>
-                            <Slider Minimum="0.1" Maximum="3.0" Value="{Binding SensitivityY}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding SensitivityY, StringFormat=N2}" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="11" Foreground="#00D2FF" Margin="10,0,0,0"/>
+                            <Slider Minimum="0.1" Maximum="3.0" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding SensitivityY, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
                         </DockPanel>
                     </StackPanel>
                 </Border>

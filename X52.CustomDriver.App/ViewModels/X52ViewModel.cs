@@ -22,7 +22,7 @@ namespace X52.CustomDriver.App.ViewModels
 
         private X52State _state = new();
         private X52State _prevState = new();
-        private X52Profile _currentProfile = new();
+        private X52Profile _currentProfile;
 
         public X52State State
         {
@@ -86,6 +86,21 @@ namespace X52.CustomDriver.App.ViewModels
             }
         }
 
+        public bool TryApplySensitivity(X52Profile profile, string xText, string yText)
+        {
+            if (!AxisSettings.TryParseGain(xText, out double x) ||
+                !AxisSettings.TryParseGain(yText, out double y)) return false;
+
+            profile.AxisSettings.SensitivityX = x;
+            profile.AxisSettings.SensitivityY = y;
+            if (ReferenceEquals(profile, CurrentProfile))
+            {
+                OnPropertyChanged(nameof(SensitivityX));
+                OnPropertyChanged(nameof(SensitivityY));
+            }
+            return true;
+        }
+
         public X52Profile CurrentProfile
         {
             get => _currentProfile;
@@ -98,6 +113,8 @@ namespace X52.CustomDriver.App.ViewModels
                 OnPropertyChanged(nameof(SensitivityY));
             }
         }
+
+        public string DriverTitle => $"Ærakon x52 driver v{typeof(X52ViewModel).Assembly.GetName().Version!.ToString(3)}";
 
         public string ProfileName => CurrentProfile.Name;
 
@@ -120,6 +137,7 @@ namespace X52.CustomDriver.App.ViewModels
             _hidService = hidService;
             _vJoyService = vJoyService;
             _profileService = profileService;
+            _currentProfile = profileService.ActiveProfile;
             _settingsService = settingsService;
 
             InitializeButtons();
@@ -134,7 +152,8 @@ namespace X52.CustomDriver.App.ViewModels
 
             _hidService.OnStateChanged += (s, e) =>
             {
-                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                // Snapshot both outputs on the UI thread, alongside the active profile.
+                var (vX, vY) = System.Windows.Application.Current.Dispatcher.Invoke(() =>
                 {
                     State = e;
                     UpdatePhysicalButtons(e);
@@ -153,9 +172,10 @@ namespace X52.CustomDriver.App.ViewModels
                     OnPropertyChanged(nameof(IsMode1));
                     OnPropertyChanged(nameof(IsMode2));
                     OnPropertyChanged(nameof(IsMode3));
+                    return CurrentProfile.AxisSettings.MapXY(e.X, e.Y);
                 });
 
-                UpdateVJoy(e);
+                UpdateVJoy(e, vX, vY);
             };
         }
 
@@ -216,13 +236,10 @@ namespace X52.CustomDriver.App.ViewModels
             return (bool)(prop?.GetValue(state) ?? false);
         }
 
-        private void UpdateVJoy(X52State s)
+        private void UpdateVJoy(X52State s, int vX, int vY)
         {
             if (!_vJoyService.IsAvailable) return;
             
-            // --- AXES MAPPING (Synced with Console v1.1.7) ---
-            int vX = s.X * 16;
-            int vY = s.Y * 16;
             int vZ = s.Z * 32;
 
             // Throttle Calibration: Physical [245 -> 10] maps to [255 -> 0]

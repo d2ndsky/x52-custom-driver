@@ -14,3 +14,6 @@ X52_Desktop_v*/
 *.dll
 *.pdb
 *.zip
+
+# Isolated publishing and build evidence
+.artifacts/

@@ -208,7 +208,7 @@ namespace X52.CustomDriver.ConsoleHost
             Console.WriteLine("==================================================================");
             Console.WriteLine("   X52 Custom Driver - Live Bit Matrix & Diagnostics");
             Console.WriteLine("==================================================================");
-            Console.WriteLine($"[ESC/Q] to Exit | Project: X52 sovereign driver v1.1.7 (SENSITIVITY)".PadRight(Console.WindowWidth));
+            Console.WriteLine($"[Ctrl+C] Exit | Ærakon x52 driver v{typeof(Program).Assembly.GetName().Version!.ToString(3)}".PadRight(Console.WindowWidth));
             
             string hex = state.RawData != null ? string.Join(" ", state.RawData.Take(15).Select(be => be.ToString("X2"))) : "NODATA";
             int len = state.RawData?.Length ?? 0;
